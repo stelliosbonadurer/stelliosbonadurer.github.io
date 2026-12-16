@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MatrixSimulator from '../../components/MatrixSimulator.astro';
+import ProjectNav from '../../components/ProjectNav.astro';
+---
+
+<BaseLayout title="RGB Matrix — Stellios Bonadurer" description="A Raspberry Pi platform for interactive visualizations on a 64×64 RGB LED matrix.">
+  <ProjectNav current="rgb-matrix" />
+
+  <header class="project-hero">
+    <p>Physical computing · Real-time systems</p>
+    <h1>RGB Matrix</h1>
+    <div class="summary">
+      <p>A Raspberry Pi 4 drives a 64×64 LED panel, turning music, algorithms, and live system behavior into light.</p>
+      <a href="https://github.com/stelliosbonadurer/RGBMatrix" target="_blank" rel="noreferrer">View GitHub repository</a>
+    </div>
+  </header>
+
+  <section class="simulation" aria-labelledby="simulation-title">
+    <div class="section-heading">
+      <p>Interactive demo</p>
+      <h2 id="simulation-title">The matrix, in your browser.</h2>
+      <span>This simulation approximates three programs from the project. Adjust the controls and switch between visualizations.</span>
+    </div>
+    <MatrixSimulator />
+  </section>
+
+  <section class="project-notes" aria-label="Project overview">
+    <article><span>Hardware</span><p>Raspberry Pi 4, a 64×64 RGB LED matrix, and the Adafruit RGB Matrix Bonnet.</p></article>
+    <article><span>Programs</span><p>Audio spectrum rendering, sorting and graph visualizations, and generative patterns.</p></article>
+    <article><span>Interface</span><p>A phone-friendly web controller manages programs, settings, and the live display.</p></article>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-hero { padding: 3.8rem 5vw 3.2rem; border-bottom: 1px solid var(--line); }
+  .project-hero > p, .section-heading > p { font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+  h1 { margin: .9rem 0 1.7rem; font-size: clamp(3rem, 5.6vw, 5.2rem); line-height: .92; letter-spacing: -.055em; }
+  .summary { max-width: 920px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; }
+  .summary p { margin: 0; max-width: 680px; font-size: 1.05rem; line-height: 1.6; color: var(--muted); }
+  .summary a { color: var(--accent); font-size: .9rem; font-weight: 750; border-bottom: 1px solid currentColor; padding-bottom: .25rem; }
+  .simulation { padding: 3.8rem 5vw 4.5rem; }
+  .section-heading { max-width: 700px; margin-bottom: 2.2rem; }
+  .section-heading h2 { margin: .7rem 0 .9rem; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: -.045em; }
+  .section-heading span { display: block; max-width: 620px; color: var(--muted); line-height: 1.65; }
+  .project-notes { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 5vw 6rem; }
+  .project-notes article { padding: 1.5rem; border: 1px solid var(--line); border-right: 0; }
+  .project-notes article:last-child { border-right: 1px solid var(--line); }
+  .project-notes span { color: var(--accent); font: 700 .75rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  .project-notes p { margin: 1.5rem 0 0; color: var(--muted); line-height: 1.65; }
+  @media (max-width: 760px) {
+    .project-hero { padding-top: 4.5rem; }
+    .summary { grid-template-columns: 1fr; gap: 2rem; }
+    .project-notes { grid-template-columns: 1fr; }
+    .project-notes article, .project-notes article:last-child { border-right: 1px solid var(--line); border-bottom: 0; }
+    .project-notes article:last-child { border-bottom: 1px solid var(--line); }
+  }
+</style>

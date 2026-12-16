@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Background — Stellios Bonadurer" description="Education and technical background for Stellios Bonadurer.">
+  <header class="page-hero">
+    <p>Background</p>
+    <h1>Education & foundations.</h1>
+    <div><p>The academic, technical, and personal context behind the work.</p><span>Education details will be added from verified information.</span></div>
+  </header>
+  <section class="background-grid">
+    <article><p>Education</p><h2>Academic history</h2><span>Institution, program, focus, and dates will live here.</span></article>
+    <article><p>Technical foundation</p><h2>How I approach systems</h2><span>Core technical interests and areas of study will live here.</span></article>
+    <article><p>Beyond the coursework</p><h2>Interests and context</h2><span>Relevant interests and independent learning will live here.</span></article>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 4rem 5vw 3rem; border-bottom: 1px solid var(--line); }
+  .page-hero > p, article > p { font: 700 .8rem ui-monospace, monospace; color: var(--accent); text-transform: uppercase; letter-spacing: .09em; }
+  h1 { max-width: 1000px; margin: 1rem 0 1.6rem; font-size: clamp(3rem, 4.8vw, 4.6rem); line-height: .93; letter-spacing: -.055em; }
+  .page-hero > div { max-width: 720px; }
+  .page-hero div p { margin: 0; font-size: 1.05rem; line-height: 1.55; }
+  .page-hero div span { display: block; margin-top: 1.25rem; }
+  .page-hero div span, article span { color: var(--muted); line-height: 1.6; }
+  .background-grid { max-width: 1000px; padding: 3.5rem 5vw 6rem; }
+  article { padding: 2.25rem 0; border-bottom: 1px solid var(--line); }
+  article:first-child { border-top: 1px solid var(--line); }
+  article h2 { margin: 1.2rem 0 .85rem; font-size: clamp(1.65rem, 2.5vw, 2.5rem); line-height: 1.03; letter-spacing: -.04em; }
+</style>

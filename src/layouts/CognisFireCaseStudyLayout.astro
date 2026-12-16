@@ -1,0 +1,103 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ProjectNav from '../components/ProjectNav.astro';
+
+interface Props {
+  title: string;
+  eyebrow: string;
+  description: string;
+  date: string;
+  number: string;
+  current: 'delta-encoding' | 'tdma' | 'packet-reliability';
+}
+
+const { title, eyebrow, description, date, number, current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const projectHome = `${base}projects/cognisfire-lite/`;
+const studies = [
+  { id: 'delta-encoding', title: 'Fitting more telemetry into every packet', href: `${projectHome}delta-encoding/` },
+  { id: 'tdma', title: 'Making one LoRa channel predictable', href: `${projectHome}tdma/` },
+  { id: 'packet-reliability', title: 'Reliability without blocking the radio', href: `${projectHome}packet-reliability/` },
+] as const;
+---
+
+<BaseLayout title={`${title} — CognisFire-Lite`} description={description}>
+  <ProjectNav current="cognisfire-lite" />
+
+  <div class="study-trail">
+    <a href={projectHome}>CognisFire-Lite</a>
+    <span aria-hidden="true">/</span>
+    <span>Engineering case study</span>
+  </div>
+
+  <article class="case-study">
+    <header class="study-hero">
+      <div class="study-meta">
+        <span>{number}</span>
+        <span>{eyebrow}</span>
+        <span>{date}</span>
+      </div>
+      <h1>{title}</h1>
+      <div class="study-lede"><slot name="lede" /></div>
+    </header>
+
+    <div class="case-study-body"><slot /></div>
+  </article>
+
+  <nav class="study-index" aria-label="CognisFire-Lite case studies">
+    <p>More engineering notes</p>
+    {studies.filter((study) => study.id !== current).map((study) => (
+      <a href={study.href}>{study.title}</a>
+    ))}
+    <a class="project-return" href={projectHome}>Return to CognisFire-Lite</a>
+  </nav>
+</BaseLayout>
+
+<style>
+  .study-trail { min-height: 46px; display: flex; align-items: center; gap: .7rem; padding: 0 5vw; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  .study-trail a { color: var(--accent); font-weight: 700; }
+  .study-hero { padding: 3.8rem max(5vw, calc((100vw - 1120px) / 2)) 3.2rem; border-bottom: 1px solid var(--line); }
+  .study-meta { display: flex; flex-wrap: wrap; gap: .75rem 2rem; color: var(--accent); font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  h1 { max-width: 920px; margin: 1.25rem 0 1.6rem; font-size: clamp(2.7rem, 4.7vw, 4.6rem); line-height: .96; letter-spacing: -.05em; }
+  .study-lede { max-width: 740px; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.12rem); line-height: 1.65; }
+  .study-index { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4.5rem 5vw 5.5rem; border-top: 1px solid var(--line); }
+  .study-index p { grid-column: 1 / -1; margin: 0 0 2rem; color: var(--muted); font: 700 .8rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  .study-index a { min-height: 100px; display: flex; align-items: center; padding: 1.25rem; border: 1px solid var(--line); border-right: 0; font-size: clamp(1.05rem, 1.5vw, 1.4rem); font-weight: 750; letter-spacing: -.025em; transition: background .2s ease; }
+  .study-index a:nth-of-type(2) { border-right: 1px solid var(--line); }
+  .study-index a:hover { background: var(--surface); }
+  .study-index .project-return { grid-column: 1 / -1; min-height: auto; justify-content: center; border: 0; margin-top: 2rem; padding: 1rem; color: var(--accent); font-size: .9rem; letter-spacing: 0; }
+  @media (max-width: 700px) {
+    .study-hero { padding-top: 4rem; }
+    .study-index { grid-template-columns: 1fr; }
+    .study-index a, .study-index a:nth-of-type(2) { border: 1px solid var(--line); border-bottom: 0; }
+    .study-index a:nth-of-type(2) { border-bottom: 1px solid var(--line); }
+  }
+</style>
+
+<style is:global>
+  .case-study-body { max-width: 1160px; margin: 0 auto; padding: 4.5rem 5vw 6rem; }
+  .case-study-body .study-section { display: grid; grid-template-columns: minmax(170px, .4fr) minmax(0, 1.6fr); gap: clamp(2rem, 6vw, 6rem); padding: 3.5rem 0; border-top: 1px solid var(--line); }
+  .case-study-body .study-section:first-child { padding-top: 0; border-top: 0; }
+  .case-study-body .section-label { margin: .15rem 0 0; color: var(--accent); font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  .case-study-body h2 { margin: 0 0 1.1rem; max-width: 720px; font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1.03; letter-spacing: -.045em; }
+  .case-study-body h3 { margin: 2.5rem 0 .8rem; font-size: 1.25rem; letter-spacing: -.02em; }
+  .case-study-body p { max-width: 740px; margin: 0 0 1.15rem; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+  .case-study-body strong { color: var(--ink); }
+  .case-study-body .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); margin: 2.5rem 0; border: 1px solid var(--line); }
+  .case-study-body .metric { min-height: 115px; padding: 1.25rem; border-right: 1px solid var(--line); }
+  .case-study-body .metric:last-child { border-right: 0; }
+  .case-study-body .metric strong { display: block; margin-bottom: .55rem; color: var(--accent); font-size: clamp(1.6rem, 2.4vw, 2.3rem); letter-spacing: -.05em; }
+  .case-study-body .metric span { color: var(--muted); line-height: 1.45; }
+  .case-study-body .technical-note { margin-top: 2rem; padding: 1.5rem 1.75rem; border-left: 4px solid var(--accent); background: var(--accent-soft); }
+  .case-study-body .technical-note p:last-child { margin-bottom: 0; }
+  .case-study-body .source-links { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+  .case-study-body .source-links a { padding: .65rem .8rem; border: 1px solid var(--line); color: var(--accent); font-size: .85rem; font-weight: 700; }
+  .case-study-body .source-links a:hover { background: var(--surface); }
+  @media (max-width: 760px) {
+    .case-study-body { padding-top: 4rem; }
+    .case-study-body .study-section { grid-template-columns: 1fr; gap: 1.5rem; padding: 3.5rem 0; }
+    .case-study-body .metric-row { grid-template-columns: 1fr; }
+    .case-study-body .metric { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .case-study-body .metric:last-child { border-bottom: 0; }
+  }
+</style>

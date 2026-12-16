@@ -1,0 +1,112 @@
+---
+import CognisFireCaseStudyLayout from '../../../layouts/CognisFireCaseStudyLayout.astro';
+
+const repo = 'https://github.com/KylesCorner/SmartFires_IoT';
+---
+
+<CognisFireCaseStudyLayout
+  title="Scheduling a shared LoRa channel without losing recovery"
+  eyebrow="Network protocol"
+  description="A guarded, recoverable TDMA schedule for multiple CognisFire-Lite field nodes."
+  date="April–October 2026"
+  number="Case study 02"
+  current="tdma"
+>
+  <p slot="lede">I introduced the project’s first TDMA implementation and built major scheduling, join, power, recovery, and scaling extensions for a network of battery-powered field nodes.</p>
+
+  <section class="study-section">
+    <p class="section-label">Constraint</p>
+    <div>
+      <h2>Every node shared one 915 MHz channel.</h2>
+      <p>Independent transmissions could collide, while listening continuously would waste battery power. The schedule needed predictable channel access, but it also had to recover when a node booted without an ID or missed time synchronization.</p>
+      <p>A rigid schedule can fail in a particularly bad way: the node that loses time can no longer transmit in the slot where it would receive help. Recovery therefore had to be part of the protocol, not an afterthought.</p>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Schedule</p>
+    <div>
+      <h2>Fixed slots in normal operation. Permissive when time goes stale.</h2>
+      <div class="slot-visual" aria-label="Repeating TDMA frame with one base slot and four sensor-node slots">
+        <div class="slot base"><small>Slot 0</small><strong>Base</strong></div>
+        <div class="slot"><small>Slot 1</small><strong>Node 2</strong></div>
+        <div class="slot"><small>Slot 2</small><strong>Node 3</strong></div>
+        <div class="slot"><small>Slot 3</small><strong>Node 4</strong></div>
+        <div class="slot"><small>Slot 4</small><strong>Node 5</strong></div>
+      </div>
+      <p>Session time determines the current slot; leading and trailing guards absorb clock drift and loop jitter. Each node transmits only in its assigned window. Slot 0 is reserved for synchronization, commands, and acknowledgment summaries from the base.</p>
+      <div class="technical-note"><p><strong>The recovery rule:</strong> before the first sync—or after synchronization becomes stale—transmit and receive gates deliberately become permissive. Temporary contention is safer than permanently isolating a node.</p></div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Bootstrapping</p>
+    <div>
+      <h2>A node cannot know its slot before it has an ID.</h2>
+      <p>I added an out-of-band join flow. A new node hashes its hardware UID and sends a jittered <code>AWAKEN</code> packet outside normal TDMA gating. The base assigns an ID in a direct time-sync response; only then does the node enter scheduled operation.</p>
+      <div class="join-flow">
+        <div><span>01</span><strong>Unassigned node</strong><small>UID-derived temporary identity</small></div>
+        <div><span>02</span><strong>AWAKEN</strong><small>Jittered, fire-and-forget join</small></div>
+        <div><span>03</span><strong>TIME_SYNC</strong><small>Assigned ID and session time</small></div>
+        <div><span>04</span><strong>Scheduled</strong><small>Node enters its guarded slot</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Evolution</p>
+    <div>
+      <h2>The schedule became a system, not just slot math.</h2>
+      <div class="history">
+        <article><time>Apr</time><p>I introduced synchronized slots, guards, queueing, stale-sync recovery, then added dynamic node assignment and multi-packet draining inside each usable window.</p></article>
+        <article><time>Jun</time><p>Base traffic moved into its own reserved slot. Nodes began sleeping their receivers outside that window, with wake-ahead for radio latency and blocking sensor work.</p></article>
+        <article><time>Aug</time><p>The schedule survived MCU standby, and the standard network scaled to one base plus four nodes with a single source of truth for slot count.</p></article>
+        <article><time>Oct</time><p>Slot width, guards, bundle size, radio modulation, and retry timing became coherent SF7–SF12 network profiles, including a three-slot long-range test mode.</p></article>
+      </div>
+      <div class="technical-note"><p><strong>My contribution:</strong> I designed and implemented the slot math, guard behavior, queueing, stale-sync recovery, dynamic join flow, receiver gating, and later scaling work. Parts of that code were subsequently refactored within the team, but the scheduling design and its core calculations originated in my first TDMA implementation.</p></div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Tradeoffs</p>
+    <div>
+      <h2>Predictability costs usable airtime.</h2>
+      <p>Guard bands make the network tolerant of drift but shorten each send window. More nodes and slower spreading factors increase the time between opportunities. Receiver gating saves power but requires a wake-ahead margin so downlinks are not missed.</p>
+      <p>Profiles keep the interdependent values together, but require the base, nodes, and sniffer to run matching firmware. Adding a node means recalculating frame period, ACK cadence, retry lifetime, and channel load—not simply increasing a constant.</p>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Validation</p>
+    <div>
+      <h2>Timing behavior was tested at the boundaries.</h2>
+      <p>Native tests cover pre-sync permissive behavior, correct base-window listening, wake-ahead boundaries, independence from the node’s own uplink slot, and stale-sync recovery. Scheduled transmissions also calculate actual LoRa airtime and start only when the packet plus completion margin fits before the trailing guard.</p>
+      <div class="source-links">
+        <a href={`${repo}/commit/c9f8e7df23e8ee05660f7a48bfa51ca5d4b6a584`} target="_blank" rel="noreferrer">First TDMA implementation</a>
+        <a href={`${repo}/commit/47db010ccf5ef6c8b6468ccede2be29e173caff2`} target="_blank" rel="noreferrer">Dynamic join</a>
+        <a href={`${repo}/commit/52ab0ccd82f680b41d00344a4ec46a2d77b71373`} target="_blank" rel="noreferrer">Network profiles</a>
+        <a href={`${repo}/blob/master/documentation/Current_Architecture/TDMA_PROTOCOL.md`} target="_blank" rel="noreferrer">Protocol reference</a>
+      </div>
+    </div>
+  </section>
+</CognisFireCaseStudyLayout>
+
+<style>
+  code { padding: .15rem .35rem; background: var(--surface); font: .9em ui-monospace, monospace; }
+  .slot-visual { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 2.5rem 0; }
+  .slot { min-height: 105px; display: flex; flex-direction: column; justify-content: space-between; padding: .9rem; border: 1px solid var(--line); background: var(--surface); box-shadow: inset 4px 0 0 var(--surface-raised); }
+  .slot.base { color: #0a1220; background: var(--accent); border-color: var(--accent); box-shadow: inset 4px 0 0 #c8ff5a; }
+  .slot small { font: .7rem ui-monospace, monospace; text-transform: uppercase; }
+  .slot strong { font-size: .95rem; }
+  .join-flow { display: grid; grid-template-columns: repeat(4, 1fr); margin: 2.5rem 0; border: 1px solid var(--line); }
+  .join-flow div { min-height: 135px; display: flex; flex-direction: column; padding: 1.1rem; border-right: 1px solid var(--line); }
+  .join-flow div:last-child { border-right: 0; }
+  .join-flow span { color: var(--accent); font: .75rem ui-monospace, monospace; }
+  .join-flow strong { margin: auto 0 .5rem; }
+  .join-flow small { color: var(--muted); line-height: 1.4; }
+  .history { border-top: 1px solid var(--line); }
+  .history article { display: grid; grid-template-columns: 70px 1fr; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  .history time { color: var(--accent); font: 700 .8rem ui-monospace, monospace; }
+  .history p { margin-bottom: 0; }
+  @media (max-width: 700px) { .slot-visual { grid-template-columns: 1fr; } .slot { min-height: 75px; } .join-flow { grid-template-columns: 1fr 1fr; } .join-flow div:nth-child(2) { border-right: 0; } .join-flow div { border-bottom: 1px solid var(--line); } .join-flow div:nth-child(n+3) { border-bottom: 0; } }
+</style>

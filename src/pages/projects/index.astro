@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectNav from '../../components/ProjectNav.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Projects — Stellios Bonadurer" description="Selected software, embedded systems, and physical-computing projects by Stellios Bonadurer.">
+  <header class="page-hero">
+    <p>Projects</p>
+    <h1>Selected work.</h1>
+    <p class="intro">Focused case studies spanning physical computing, embedded networks, and interfaces for complex systems.</p>
+  </header>
+
+  <ProjectNav />
+
+  <section class="project-list" aria-label="Project overview">
+    <a class="project-row" href={`${base}projects/rgb-matrix/`}>
+      <div class="project-number">01</div>
+      <div>
+        <p>Physical computing · Real-time systems</p>
+        <h2>RGB Matrix</h2>
+        <span>A Raspberry Pi platform for music, algorithm, and system visualizations on a 64×64 LED panel.</span>
+      </div>
+      <strong>View project</strong>
+    </a>
+
+    <a class="project-row" href={`${base}projects/cognisfire-lite/`}>
+      <div class="project-number">02</div>
+      <div>
+        <p>Embedded systems · Wildfire telemetry</p>
+        <h2>CognisFire-Lite</h2>
+        <span>An offline-capable edge platform for collecting and monitoring prescribed-burn field telemetry.</span>
+      </div>
+      <strong>View project</strong>
+    </a>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 4rem 5vw 3rem; }
+  .page-hero > p:first-child, .project-row p { font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+  h1 { margin: 1rem 0 1.6rem; font-size: clamp(3rem, 5vw, 4.8rem); line-height: .92; letter-spacing: -.055em; }
+  .intro { max-width: 650px; margin: 0; font-size: 1.05rem; line-height: 1.6; color: var(--muted); }
+  .project-list { padding: 3rem 5vw 6rem; }
+  .project-row { min-height: 165px; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: clamp(1.1rem, 2.5vw, 2.5rem); border-top: 1px solid var(--line); transition: background .2s ease; }
+  .project-row:last-child { border-bottom: 1px solid var(--line); }
+  .project-row:hover { background: var(--surface); }
+  .project-number { align-self: start; padding-top: 2rem; color: var(--muted); font: .8rem ui-monospace, monospace; }
+  .project-row h2 { margin: .5rem 0 .7rem; font-size: clamp(1.85rem, 3vw, 2.9rem); line-height: 1; letter-spacing: -.045em; }
+  .project-row span { max-width: 680px; display: block; color: var(--muted); line-height: 1.65; }
+  .project-row strong { padding-right: 1.5rem; font-size: .85rem; color: var(--accent); }
+  @media (max-width: 700px) {
+    .page-hero { padding-top: 4rem; }
+    .project-list { padding: 2rem 5vw 5rem; }
+    .project-row { grid-template-columns: 1fr; gap: .6rem; padding: 2rem 0; }
+    .project-number { padding: 0; }
+    .project-row strong { padding: 1rem 0 0; }
+  }
+</style>

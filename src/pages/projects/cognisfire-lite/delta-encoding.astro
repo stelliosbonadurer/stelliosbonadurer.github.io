@@ -1,0 +1,98 @@
+---
+import CognisFireCaseStudyLayout from '../../../layouts/CognisFireCaseStudyLayout.astro';
+
+const repo = 'https://github.com/KylesCorner/SmartFires_IoT';
+---
+
+<CognisFireCaseStudyLayout
+  title="Fitting fifteen sensor readings into one LoRa packet"
+  eyebrow="Data encoding"
+  description="A mixed-precision delta format for constrained environmental telemetry in CognisFire-Lite."
+  date="April–August 2026"
+  number="Case study 01"
+  current="delta-encoding"
+>
+  <p slot="lede">I designed a binary bundle format that sends one complete environmental sample followed by compact deltas, using precision where it matters and saving airtime everywhere else.</p>
+
+  <section class="study-section">
+    <p class="section-label">Constraint</p>
+    <div>
+      <h2>Radio airtime was the scarce resource.</h2>
+      <p>A full environmental reading occupied 20 bytes before packet framing. Sending each sample independently repeated the same structure and limited how much data a node could move during its scheduled TDMA slot.</p>
+      <p>The early bundle format improved on that, but its 16-byte deltas capped a packet at one reference and seven changes. I redesigned the format around a roughly 200-byte application payload.</p>
+      <div class="metric-row">
+        <div class="metric"><strong>16 → 12 B</strong><span>25% smaller delta records</span></div>
+        <div class="metric"><strong>7 → 14</strong><span>Maximum deltas per bundle</span></div>
+        <div class="metric"><strong>15</strong><span>Total readings in one maximum bundle</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Wire design</p>
+    <div>
+      <h2>One reference, then only what changed.</h2>
+      <p>Every bundle begins with a full 20-byte reference sample. As new readings arrive, the firmware records compact differences from that reference while measuring time from the previous sample.</p>
+      <div class="packet-visual" aria-label="Diagram of one full reference sample followed by fourteen smaller delta records">
+        <div class="reference"><span>Full reference</span><strong>20 B</strong></div>
+        <div class="deltas">{Array.from({ length: 14 }, (_, index) => <i title={`Delta ${index + 1}`}></i>)}</div>
+        <div class="packet-caption"><span>1 complete state</span><span>14 × 12-byte deltas</span></div>
+      </div>
+      <p>Wind stays absolute because it changes quickly. Temperature uses 0.1 °C steps, humidity uses 0.2% RH, and PM1.0/PM4.0 use 1.0 µg/m³ steps. PM2.5 and PM10 retain 0.1 µg/m³ resolution. Time is represented in 250 ms ticks.</p>
+      <div class="technical-note"><p><strong>Lossy does not mean silent.</strong> Each delta carries flags for saturated time or sensor fields. A receiver can distinguish a normal change from one that exceeded the compact representation.</p></div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Evolution</p>
+    <div>
+      <h2>The format kept improving after it shipped.</h2>
+      <div class="history">
+        <article><time>Apr 28</time><div><h3>Delta pipeline introduced</h3><p>The first end-to-end implementation connected firmware encoding, edge decoding, packet sizing, and TDMA documentation.</p></div></article>
+        <article><time>Apr 29</time><div><h3>Mixed-precision redesign</h3><p>I reduced deltas from 16 to 12 bytes, doubled their count, added clamp flags, and updated the C++ and Python sides together.</p></div></article>
+        <article><time>Jun 17</time><div><h3>Time deltas corrected</h3><p>Intervals became relative to the previous reading instead of growing from the bundle reference.</p></div></article>
+        <article><time>Jul–Aug</time><div><h3>Failure and sleep handling</h3><p>Invalid sensors began using last-known-good values without hiding validity, and partial bundles could close safely at a duty-cycle boundary.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Tradeoffs</p>
+    <div>
+      <h2>Fixed-width encoding kept the microcontroller work simple.</h2>
+      <p>The format gives up some precision on slower-moving channels, and its one-byte time field has a finite range. In return, the MCU can encode and decode packed structs with bounded memory and predictable cost.</p>
+      <p>The operational SF12 profile deliberately uses only eight readings per bundle because long-range modulation consumes more airtime. The wire format still supports fifteen, allowing faster profiles to use the full capacity without creating a second decoder.</p>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Validation</p>
+    <div>
+      <h2>Protocol invariants became executable tests.</h2>
+      <p>Native firmware tests cover positive and negative quantization, invalid reference samples, mid-bundle sensor failures, preservation of validity flags, and partial-bundle flushing. Compile-time assertions also lock every packed structure to its intended byte count.</p>
+      <div class="source-links">
+        <a href={`${repo}/commit/526d3de954352add37a8d7fef91418477f0c05b9`} target="_blank" rel="noreferrer">Compact delta commit</a>
+        <a href={`${repo}/blob/master/platformio/include/telemetry/BinaryPacket.h`} target="_blank" rel="noreferrer">Wire format</a>
+        <a href={`${repo}/blob/master/platformio/src/radio/PacketHandler.cpp`} target="_blank" rel="noreferrer">Firmware encoder</a>
+        <a href={`${repo}/blob/master/platformio/test/test_packet_handler/test_main.cpp`} target="_blank" rel="noreferrer">Packet tests</a>
+      </div>
+    </div>
+  </section>
+</CognisFireCaseStudyLayout>
+
+<style>
+  .packet-visual { margin: 2rem 0; padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--surface); }
+  .reference { min-height: 82px; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem; color: var(--ink); background: #0a1425; border: 1px solid var(--line); }
+  .reference span { font-weight: 750; }
+  .reference strong { color: #c8ff5a; font: 700 1rem ui-monospace, monospace; }
+  .deltas { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 6px; }
+  .deltas i { display: block; height: 48px; background: var(--accent); opacity: .72; }
+  .deltas i:nth-child(3n) { background: #5077ff; }
+  .packet-caption { display: flex; justify-content: space-between; margin-top: .8rem; color: var(--muted); font: .75rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; }
+  .history { border-top: 1px solid var(--line); }
+  .history article { display: grid; grid-template-columns: 100px 1fr; gap: 1.5rem; padding: 1.6rem 0; border-bottom: 1px solid var(--line); }
+  .history time { color: var(--accent); font: 700 .8rem ui-monospace, monospace; }
+  .history h3 { margin: 0 0 .5rem; }
+  .history p { margin-bottom: 0; }
+  @media (max-width: 600px) { .deltas { grid-template-columns: repeat(7, 1fr); } .history article { grid-template-columns: 70px 1fr; } }
+</style>

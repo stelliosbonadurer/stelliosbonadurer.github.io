@@ -1,0 +1,116 @@
+---
+import CognisFireCaseStudyLayout from '../../../layouts/CognisFireCaseStudyLayout.astro';
+
+const repo = 'https://github.com/KylesCorner/SmartFires_IoT';
+---
+
+<CognisFireCaseStudyLayout
+  title="Designing ACKs that cannot hang the sensor node"
+  eyebrow="Reliability engineering"
+  description="Cumulative selective acknowledgments and bounded retries for the CognisFire-Lite TDMA LoRa network."
+  date="April–August 2026"
+  number="Case study 03"
+  current="packet-reliability"
+>
+  <p slot="lede">I replaced blocking per-packet acknowledgments with a bounded application-layer protocol: cumulative receipt summaries, selective bitmaps, and retries paced into later TDMA slots.</p>
+
+  <section class="study-section">
+    <p class="section-label">Failure</p>
+    <div>
+      <h2>The acknowledgment path could stop the node.</h2>
+      <p>The first reliability design used RadioHead’s immediate link-layer ACKs. That created retry bursts inside scheduled windows and, more seriously, depended on an unbounded transmit-completion wait.</p>
+      <p>During field testing, a missed TX-done interrupt left one node blocked for roughly 115 seconds. An earlier session had hung indefinitely. A reliability mechanism had become a new failure mode.</p>
+      <div class="incident"><strong>~115 s</strong><span>Recorded field stall in the automatic ACK path</span></div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">New protocol</p>
+    <div>
+      <h2>Send now. Summarize receipt later.</h2>
+      <p>Nodes now transmit telemetry without waiting for a remote ACK and retain recent frames in an eight-entry pending window. In its own slot, the base reports which sequences arrived using one cumulative sequence number and a 16-bit selective mask.</p>
+      <div class="ack-visual" aria-label="Diagram showing pending node packets and a cumulative selective acknowledgment from the base">
+        <div class="pending-label">Node pending window</div>
+        <div class="pending">
+          <i class="acked">40</i><i class="acked">41</i><i class="missing">42</i><i class="acked">43</i><i class="acked">44</i><i>45</i><i>46</i><i>47</i>
+        </div>
+        <div class="summary"><span>Base summary</span><strong>base 41</strong><strong>mask 0000 0110</strong></div>
+        <p>Everything through 41 is acknowledged. Mask bits selectively confirm 43 and 44; only sequence 42 needs a later retry.</p>
+      </div>
+      <p>One ten-byte <code>ACK_SUMMARY</code> can therefore acknowledge both a contiguous run and packets received beyond a gap. If the summary itself is lost, the base repeats cumulative state; there is no ACK-of-the-ACK loop.</p>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Bounded behavior</p>
+    <div>
+      <h2>Every queue, wait, and retry has a limit.</h2>
+      <div class="metric-row">
+        <div class="metric"><strong>8</strong><span>Pending telemetry frames</span></div>
+        <div class="metric"><strong>3</strong><span>Maximum total attempts</span></div>
+        <div class="metric"><strong>1</strong><span>Retry permitted per node slot</span></div>
+      </div>
+      <p>Retries wait for the next expected summary rather than firing immediately. Their timing and maximum age scale with the selected radio profile. Retransmitted frames receive a dedicated flag and a recalculated CRC, while the stored original remains unchanged.</p>
+      <div class="technical-note"><p><strong>Memory stays predictable.</strong> When loss lasts longer than the eight-entry window or configured age, the system records a failure and evicts the frame instead of growing without bound.</p></div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Sleep-aware</p>
+    <div>
+      <h2>Do not acknowledge a receiver that is powered down.</h2>
+      <p>Duty-cycled nodes announce active-window boundaries. The base keeps dirty acknowledgment state while a node sleeps, then resumes delivery after <code>WINDOW_BEGIN</code>. A silence timeout supplies a fallback if the end marker is lost.</p>
+      <p>The markers use their own sequence domain and never enter the telemetry reliability window. That prevents a fire-and-forget control frame from creating a permanent hole in the cumulative sequence.</p>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Evolution</p>
+    <div>
+      <h2>The protocol grew from field failures.</h2>
+      <div class="history">
+        <article><time>Apr 29</time><p>I introduced ACK summaries, the pending retransmission window, selective receipt state, and multiple sends within a TDMA slot.</p></article>
+        <article><time>May</time><p>The base became the ACK authority; summaries were coalesced by node, retries became ACK-paced, and each slot reserved room for recovery.</p></article>
+        <article><time>Jul</time><p>The field hang led to disabling automatic link ACKs and bounding local transmit-completion waits for both ACK and telemetry paths.</p></article>
+        <article><time>Aug</time><p>Pending frames began surviving MCU standby, while the base deferred summaries for known-sleeping nodes.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="study-section">
+    <p class="section-label">Validation</p>
+    <div>
+      <h2>Tests target the cases most likely to corrupt state.</h2>
+      <p>The suite verifies preservation across standby, retransmission flags and CRCs, byte-identical repeated retries, exclusion of window markers from the reliability domain, retry deferral after wake, and the absence of link-layer ACKs for commands and summary packets.</p>
+      <p>The repository supports the bounded architecture and the recorded stall. It does not support a delivery-rate percentage, so I have deliberately avoided inventing one.</p>
+      <div class="source-links">
+        <a href={`${repo}/commit/93f3938629262da3ee99603dc67e5558a5e12cf3`} target="_blank" rel="noreferrer">ACK summary introduction</a>
+        <a href={`${repo}/commit/7c85e38da06af1d7a0e86585da4b1e3a0b301e1b`} target="_blank" rel="noreferrer">Field-hang fix</a>
+        <a href={`${repo}/blob/master/documentation/Current_Architecture/PACKET_RELIABILITY.md`} target="_blank" rel="noreferrer">Reliability reference</a>
+        <a href={`${repo}/blob/master/platformio/test/test_tdma_radio_service/test_main.cpp`} target="_blank" rel="noreferrer">Reliability tests</a>
+      </div>
+    </div>
+  </section>
+</CognisFireCaseStudyLayout>
+
+<style>
+  code { padding: .15rem .35rem; background: var(--surface); font: .9em ui-monospace, monospace; }
+  .incident { max-width: 500px; display: flex; align-items: center; gap: 1.3rem; margin: 2rem 0; padding: 1.25rem; border: 1px solid #6f3730; background: #281513; }
+  .incident strong { color: #ff8b78; font-size: clamp(2.2rem, 4vw, 3.6rem); letter-spacing: -.06em; white-space: nowrap; }
+  .incident span { color: #d6aaa3; line-height: 1.45; }
+  .ack-visual { margin: 2rem 0; padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--surface); }
+  .pending-label { margin-bottom: .7rem; color: var(--muted); font: .75rem ui-monospace, monospace; text-transform: uppercase; }
+  .pending { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  .pending i { min-height: 62px; display: grid; place-items: center; border: 1px solid var(--line); font: 700 .85rem ui-monospace, monospace; font-style: normal; }
+  .pending .acked { color: #0a1220; background: var(--accent); border-color: var(--accent); }
+  .pending .missing { color: #ff8b78; border: 2px dashed #b95545; background: #281513; }
+  .summary { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1.5rem; padding: 1rem; background: #0a1425; color: var(--ink); }
+  .summary span { margin-right: auto; color: #adb4ae; font: .75rem ui-monospace, monospace; text-transform: uppercase; }
+  .summary strong { padding: .4rem .55rem; color: #c8ff5a; border: 1px solid #4d554e; font: .8rem ui-monospace, monospace; }
+  .ack-visual > p { margin: 1.1rem 0 0; font-size: .9rem; }
+  .history { border-top: 1px solid var(--line); }
+  .history article { display: grid; grid-template-columns: 70px 1fr; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  .history time { color: var(--accent); font: 700 .8rem ui-monospace, monospace; }
+  .history p { margin-bottom: 0; }
+  @media (max-width: 600px) { .pending { grid-template-columns: repeat(4, 1fr); } .incident { align-items: flex-start; flex-direction: column; gap: .5rem; } }
+</style>

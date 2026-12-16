@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Experience — Stellios Bonadurer" description="Professional experience and work history for Stellios Bonadurer.">
+  <header class="page-hero">
+    <p>Experience</p>
+    <h1>Work history.</h1>
+    <div><p>This page will focus on the roles, responsibilities, and outcomes that shaped how I work.</p><span>The timeline is ready for verified work-history details.</span></div>
+  </header>
+  <section class="content-shell" aria-label="Experience timeline">
+    <div class="empty-state"><p>Timeline structure</p><h2>Role, organization, period, and impact.</h2><span>Work-history content has intentionally not been inferred.</span></div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 4rem 5vw 3rem; border-bottom: 1px solid var(--line); }
+  .page-hero > p, .empty-state > p { font: 700 .8rem ui-monospace, monospace; color: var(--accent); text-transform: uppercase; letter-spacing: .09em; }
+  h1 { margin: 1rem 0 1.6rem; font-size: clamp(3rem, 5vw, 4.8rem); line-height: .92; letter-spacing: -.055em; }
+  .page-hero > div { max-width: 720px; }
+  .page-hero div p { margin: 0; font-size: 1.05rem; line-height: 1.55; }
+  .page-hero div span { display: block; margin-top: 1.25rem; color: var(--muted); line-height: 1.6; }
+  .content-shell { padding: 4rem 5vw 6rem; }
+  .empty-state { max-width: 900px; padding: clamp(2rem, 5vw, 4rem); background: var(--surface); border-top: 3px solid var(--accent); }
+  .empty-state h2 { max-width: 700px; margin: 1.6rem 0; font-size: clamp(1.9rem, 3.2vw, 3.1rem); line-height: 1; letter-spacing: -.045em; }
+  .empty-state span { color: var(--muted); }
+</style>

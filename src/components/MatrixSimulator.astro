@@ -1,0 +1,280 @@
+<div class="simulator" data-simulator>
+  <div class="sim-toolbar">
+    <div class="mode-tabs" role="tablist" aria-label="Simulation program">
+      <button class="active" type="button" role="tab" aria-selected="true" data-mode="spectrum">Music FFT</button>
+      <button type="button" role="tab" aria-selected="false" data-mode="sort">Quick sort</button>
+      <button type="button" role="tab" aria-selected="false" data-mode="life">Game of Life</button>
+    </div>
+    <div class="sim-status"><i></i><span>SIMULATION RUNNING</span></div>
+  </div>
+
+  <div class="sim-body">
+    <div class="panel-wrap">
+      <div class="panel-meta"><span>OUTPUT / 64×64</span><span data-fps>30 FPS</span></div>
+      <canvas width="512" height="512" aria-label="Animated simulation of a 64 by 64 RGB LED matrix"></canvas>
+      <p class="sim-note">Browser approximation · no audio or hardware connection</p>
+    </div>
+
+    <div class="control-panel">
+      <div class="control-heading">
+        <div><span>PROGRAM</span><strong data-program-name>Layered spectrum</strong></div>
+        <button type="button" class="pause-button" data-pause>Pause</button>
+      </div>
+
+      <label>
+        <span>Brightness <output data-brightness-output>82%</output></span>
+        <input data-brightness type="range" min="20" max="100" value="82" />
+      </label>
+      <label>
+        <span>Motion <output data-speed-output>1.0×</output></span>
+        <input data-speed type="range" min="25" max="180" value="100" />
+      </label>
+
+      <div class="palette-control">
+        <span>Palette</span>
+        <div>
+          <button class="swatch selected" type="button" data-palette="ember" aria-label="Ember palette" style="--swatch:#ff5b35"></button>
+          <button class="swatch" type="button" data-palette="aurora" aria-label="Aurora palette" style="--swatch:#53e0a2"></button>
+          <button class="swatch" type="button" data-palette="electric" aria-label="Electric palette" style="--swatch:#6d78ff"></button>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-title"><span>PYTHON / CORE IDEA</span><span data-file>fft_program/render.py</span></div>
+        <pre><code data-code></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector('[data-simulator]');
+  if (root instanceof HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas');
+    const context = canvas?.getContext('2d');
+    const modeButtons = [...root.querySelectorAll('[data-mode]')];
+    const pauseButton = root.querySelector('[data-pause]');
+    const brightnessInput = root.querySelector<HTMLInputElement>('[data-brightness]');
+    const speedInput = root.querySelector<HTMLInputElement>('[data-speed]');
+    const codeElement = root.querySelector('[data-code]');
+    const fileElement = root.querySelector('[data-file]');
+    const programElement = root.querySelector('[data-program-name]');
+    const brightnessOutput = root.querySelector('[data-brightness-output]');
+    const speedOutput = root.querySelector('[data-speed-output]');
+    const status = root.querySelector('.sim-status span');
+    const palettes: Record<string, string[]> = {
+      ember: ['#ff4d2e', '#ff9f3f', '#f8e25b', '#d8ff54'],
+      aurora: ['#1f8a70', '#42d89f', '#84f5b1', '#e4ff92'],
+      electric: ['#5146d8', '#746eff', '#53baff', '#d779ff'],
+    };
+    const programs: Record<string, { name: string; file: string; code: string }> = {
+      spectrum: {
+        name: 'Layered spectrum',
+        file: 'fft_program/render.py',
+        code: `for x, magnitude in enumerate(bars):\n    height = int(magnitude * matrix.height)\n    for y in range(height):\n        color = theme.at(y / matrix.height)\n        canvas.SetPixel(x, 63 - y, *color)`,
+      },
+      sort: {
+        name: 'Quick sort',
+        file: 'visualize_sorts.py',
+        code: `def draw_array(values, active):\n    canvas.Clear()\n    for x, value in enumerate(values):\n        color = ACTIVE if x in active else BASE\n        for y in range(value):\n            canvas.SetPixel(x, 63 - y, *color)`,
+      },
+      life: {
+        name: 'Conway’s Game of Life',
+        file: 'gameoflife.py',
+        code: `for y in range(height):\n    for x in range(width):\n        neighbors = count_neighbors(grid, x, y)\n        alive = neighbors == 3 or (\n            grid[y][x] and neighbors == 2\n        )\n        canvas.SetPixel(x, y, *color(alive))`,
+      },
+    };
+
+    let mode = 'spectrum';
+    let palette = 'ember';
+    let brightness = 0.82;
+    let speed = 1;
+    let paused = false;
+    let elapsed = 0;
+    let lastTime = performance.now();
+    let sortValues = Array.from({ length: 64 }, (_, index) => 10 + ((index * 31) % 53));
+    let sortStep = 0;
+    let life = new Uint8Array(64 * 64);
+    let lifeAccumulator = 0;
+
+    const seedLife = () => {
+      life.fill(0);
+      const patterns = [[31,29],[32,30],[30,31],[31,31],[32,31], [15,15],[16,15],[17,15],[17,14],[16,13]];
+      patterns.forEach(([x, y]) => { life[y * 64 + x] = 1; });
+    };
+    seedLife();
+
+    const colorAt = (amount: number) => {
+      const colors = palettes[palette];
+      const index = Math.min(colors.length - 1, Math.floor(amount * colors.length));
+      return colors[index];
+    };
+
+    const drawPixel = (x: number, y: number, color: string, alpha = 1) => {
+      if (!context) return;
+      const size = 8;
+      context.globalAlpha = alpha * brightness;
+      context.fillStyle = color;
+      context.fillRect(x * size + 1, y * size + 1, 6, 6);
+    };
+
+    const clear = () => {
+      if (!context || !canvas) return;
+      context.globalAlpha = 1;
+      context.fillStyle = '#050706';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    };
+
+    const drawSpectrum = () => {
+      for (let x = 0; x < 64; x += 1) {
+        const waveA = Math.sin(x * 0.31 + elapsed * 2.2) * 0.17;
+        const waveB = Math.sin(x * 0.12 - elapsed * 1.45) * 0.12;
+        const envelope = Math.sin(x / 63 * Math.PI) * 0.6 + 0.12;
+        const height = Math.max(2, Math.floor(64 * Math.min(1, envelope + waveA + waveB)));
+        for (let y = 0; y < height; y += 1) drawPixel(x, 63 - y, colorAt(y / 64), .75 + Math.sin(elapsed * 4 + x) * .12);
+        const peak = Math.min(63, 64 - height - 2);
+        drawPixel(x, peak, '#ffffff', .7);
+      }
+    };
+
+    const drawSort = (dt: number) => {
+      sortStep += dt * speed * 38;
+      while (sortStep > 1) {
+        sortStep -= 1;
+        let changed = false;
+        for (let x = 0; x < 63; x += 1) {
+          if (sortValues[x] > sortValues[x + 1]) {
+            [sortValues[x], sortValues[x + 1]] = [sortValues[x + 1], sortValues[x]];
+            changed = true;
+            break;
+          }
+        }
+        if (!changed) sortValues = Array.from({ length: 64 }, (_, index) => 10 + ((index * 31 + Math.floor(elapsed * 17)) % 53));
+      }
+      const active = Math.floor(elapsed * speed * 20) % 64;
+      sortValues.forEach((height, x) => {
+        for (let y = 0; y < height; y += 1) drawPixel(x, 63 - y, x === active ? '#ffffff' : colorAt(y / 64), x === active ? 1 : .8);
+      });
+    };
+
+    const advanceLife = () => {
+      const next = new Uint8Array(life.length);
+      let count = 0;
+      for (let y = 0; y < 64; y += 1) for (let x = 0; x < 64; x += 1) {
+        let neighbors = 0;
+        for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
+          if (dx || dy) neighbors += life[((y + dy + 64) % 64) * 64 + ((x + dx + 64) % 64)];
+        }
+        const alive = life[y * 64 + x] === 1;
+        next[y * 64 + x] = neighbors === 3 || (alive && neighbors === 2) ? 1 : 0;
+        count += next[y * 64 + x];
+      }
+      life = next;
+      if (count === 0) seedLife();
+    };
+
+    const drawLife = (dt: number) => {
+      lifeAccumulator += dt * speed;
+      if (lifeAccumulator > .11) { advanceLife(); lifeAccumulator = 0; }
+      life.forEach((alive, index) => {
+        if (alive) drawPixel(index % 64, Math.floor(index / 64), colorAt(((index % 64) + Math.floor(index / 64)) / 128), .9);
+      });
+    };
+
+    const updateProgram = () => {
+      const program = programs[mode];
+      if (programElement) programElement.textContent = program.name;
+      if (fileElement) fileElement.textContent = program.file;
+      if (codeElement) codeElement.textContent = program.code;
+    };
+    updateProgram();
+
+    modeButtons.forEach((button) => button.addEventListener('click', () => {
+      modeButtons.forEach((candidate) => {
+        candidate.classList.toggle('active', candidate === button);
+        candidate.setAttribute('aria-selected', String(candidate === button));
+      });
+      mode = button.getAttribute('data-mode') || 'spectrum';
+      updateProgram();
+    }));
+
+    root.querySelectorAll('[data-palette]').forEach((button) => button.addEventListener('click', () => {
+      root.querySelectorAll('[data-palette]').forEach((candidate) => candidate.classList.toggle('selected', candidate === button));
+      palette = button.getAttribute('data-palette') || 'ember';
+    }));
+
+    brightnessInput?.addEventListener('input', (event) => {
+      const input = event.currentTarget as HTMLInputElement;
+      brightness = Number(input.value) / 100;
+      if (brightnessOutput) brightnessOutput.textContent = `${input.value}%`;
+    });
+    speedInput?.addEventListener('input', (event) => {
+      const input = event.currentTarget as HTMLInputElement;
+      speed = Number(input.value) / 100;
+      if (speedOutput) speedOutput.textContent = `${speed.toFixed(1)}×`;
+    });
+    pauseButton?.addEventListener('click', () => {
+      paused = !paused;
+      pauseButton.textContent = paused ? 'Resume' : 'Pause';
+      if (status) status.textContent = paused ? 'SIMULATION PAUSED' : 'SIMULATION RUNNING';
+      root.querySelector('.sim-status i')?.classList.toggle('paused', paused);
+    });
+
+    const animate = (now: number) => {
+      const dt = Math.min(.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!paused) elapsed += dt * speed;
+      clear();
+      if (mode === 'spectrum') drawSpectrum();
+      if (mode === 'sort') drawSort(paused ? 0 : dt);
+      if (mode === 'life') drawLife(paused ? 0 : dt);
+      requestAnimationFrame(animate);
+    };
+    requestAnimationFrame(animate);
+  }
+</script>
+
+<style>
+  .simulator { border: 1px solid #2f3530; border-top: 3px solid #c8ff5a; background: #0d100e; }
+  .sim-toolbar { min-height: 70px; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a302b; gap: 1rem; }
+  .mode-tabs { display: flex; align-self: stretch; gap: .25rem; }
+  .mode-tabs button { color: #a2aaa3; background: none; border: 0; padding: 0 1.25rem; cursor: pointer; font-size: .875rem; font-weight: 700; border-bottom: 2px solid transparent; }
+  .mode-tabs button.active { color: white; border-color: #d8ff54; }
+  .sim-status { display: flex; align-items: center; gap: .55rem; color: #aeb5ae; font: .75rem ui-monospace, monospace; letter-spacing: .08em; }
+  .sim-status i { display: block; width: 7px; height: 7px; border-radius: 50%; background: #d8ff54; box-shadow: 0 0 9px #d8ff54; }
+  .sim-status i.paused { background: #ff9f3f; box-shadow: none; }
+  .sim-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, .65fr); }
+  .panel-wrap { padding: clamp(1.5rem, 4vw, 4rem); border-right: 1px solid #2a302b; }
+  .panel-meta { display: flex; justify-content: space-between; color: #a2aaa3; font: .8rem ui-monospace, monospace; margin-bottom: .8rem; }
+  canvas { display: block; width: 100%; max-width: 680px; aspect-ratio: 1; margin: auto; background: #050706; border: 1px solid #2b312c; image-rendering: pixelated; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .sim-note { margin: .9rem 0 0; color: #939b94; font: .75rem/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+  .control-panel { padding: 2rem; display: flex; flex-direction: column; gap: 2.2rem; }
+  .control-heading { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a302b; padding-bottom: 1.4rem; }
+  .control-heading div { display: flex; flex-direction: column; gap: .4rem; }
+  .control-heading span, label > span, .palette-control > span { color: #a2aaa3; font: .8rem ui-monospace, monospace; letter-spacing: .08em; }
+  .control-heading strong { font-size: 1rem; }
+  .pause-button { border: 1px solid #596159; background: transparent; color: white; min-height: 40px; padding: 0 1rem; font-size: .875rem; cursor: pointer; }
+  label { display: grid; gap: .8rem; }
+  label > span { display: flex; justify-content: space-between; }
+  output { color: white; }
+  input[type="range"] { width: 100%; accent-color: #d8ff54; cursor: pointer; }
+  .palette-control { display: flex; justify-content: space-between; align-items: center; }
+  .palette-control div { display: flex; gap: .6rem; }
+  .swatch { width: 30px; height: 30px; padding: 0; border: 2px solid #0d100e; outline: 1px solid #596159; border-radius: 2px; background: var(--swatch); cursor: pointer; }
+  .swatch.selected { outline-color: white; }
+  .code-card { margin-top: auto; border: 1px solid #2a302b; background: #080a09; overflow: hidden; }
+  .code-title { padding: .8rem 1rem; border-bottom: 1px solid #2a302b; display: flex; justify-content: space-between; gap: 1rem; color: #969e97; font: .75rem ui-monospace, monospace; }
+  .code-title span:last-child { color: #a4aba4; overflow: hidden; text-overflow: ellipsis; }
+  pre { margin: 0; padding: 1.2rem; overflow-x: auto; color: #d7ddd7; font: .8125rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  @media (max-width: 940px) {
+    .sim-body { grid-template-columns: 1fr; }
+    .panel-wrap { border-right: 0; border-bottom: 1px solid #2a302b; }
+  }
+  @media (max-width: 600px) {
+    .sim-toolbar { align-items: stretch; flex-direction: column; padding: 0; }
+    .mode-tabs { overflow-x: auto; min-height: 56px; }
+    .mode-tabs button { min-width: max-content; }
+    .sim-status { padding: 0 1.2rem 1rem; }
+    .panel-wrap, .control-panel { padding: 1.2rem; }
+  }
+</style>

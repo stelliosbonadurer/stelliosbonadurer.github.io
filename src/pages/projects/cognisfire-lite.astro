@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectNav from '../../components/ProjectNav.astro';
+
+const base = import.meta.env.BASE_URL;
+const posterPreview = `${base}assets/cognisfire-lite/SmartFires_poster_preview.png`;
+const posterPdf = `${base}assets/cognisfire-lite/SmartFires_poster.pdf`;
+---
+
+<BaseLayout title="CognisFire-Lite — Stellios Bonadurer" description="An edge-based wildfire telemetry platform for prescribed-burn monitoring.">
+  <ProjectNav current="cognisfire-lite" />
+
+  <header class="project-hero">
+    <p>Embedded systems · Wildfire telemetry</p>
+    <h1>CognisFire-<br />Lite</h1>
+    <div class="summary">
+      <p>An edge-based telemetry platform that collects environmental and motion data across a custom LoRa network for prescribed-burn monitoring.</p>
+      <a href="https://github.com/KylesCorner/SmartFires_IoT" target="_blank" rel="noreferrer">View GitHub repository</a>
+    </div>
+  </header>
+
+  <section class="poster-section" aria-labelledby="poster-title">
+    <div class="section-heading">
+      <p>Research poster</p>
+      <h2 id="poster-title">System at a glance.</h2>
+      <span>The full project poster covers the field hardware, radio network, edge receiver, and validation work.</span>
+    </div>
+    <a class="poster" href={posterPdf} target="_blank" rel="noreferrer" aria-label="Open the full CognisFire-Lite research poster as a PDF">
+      <img src={posterPreview} width="1600" height="1200" alt="CognisFire-Lite research poster showing the sensor network, system architecture, tests, and project results" loading="eager" />
+    </a>
+    <a class="poster-link" href={posterPdf} target="_blank" rel="noreferrer">Open full-size poster (PDF)</a>
+  </section>
+
+  <section class="contributions" aria-labelledby="contributions-title">
+    <div class="contribution-heading">
+      <p>Selected contributions</p>
+      <h2 id="contributions-title">Engineering case studies</h2>
+      <span>Three parts of the system I designed and developed, traced through the repository’s implementation history.</span>
+    </div>
+    <div class="study-list">
+      <a href={`${base}projects/cognisfire-lite/delta-encoding/`}>
+        <span>Data encoding</span>
+        <h3>Fitting fifteen sensor readings into one LoRa packet</h3>
+        <p>A mixed-precision delta format that made each record 25% smaller and doubled the number of deltas in a bundle.</p>
+        <strong>Read case study</strong>
+      </a>
+      <a href={`${base}projects/cognisfire-lite/tdma/`}>
+        <span>Network protocol</span>
+        <h3>Scheduling a shared LoRa channel without losing recovery</h3>
+        <p>The slot math, guards, join flow, and fail-open recovery behind a predictable multi-node radio schedule.</p>
+        <strong>Read case study</strong>
+      </a>
+      <a href={`${base}projects/cognisfire-lite/packet-reliability/`}>
+        <span>Reliability engineering</span>
+        <h3>Designing ACKs that cannot hang the sensor node</h3>
+        <p>Cumulative selective acknowledgments and bounded, slot-aware retries built in response to a field failure.</p>
+        <strong>Read case study</strong>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-hero { padding: 3.8rem 5vw 3.2rem; border-bottom: 1px solid var(--line); }
+  .project-hero > p, .section-heading > p, .contribution-heading > p { font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+  h1 { margin: .9rem 0 1.7rem; font-size: clamp(3rem, 5.6vw, 5.2rem); line-height: .92; letter-spacing: -.055em; }
+  .summary { max-width: 980px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; }
+  .summary p { margin: 0; max-width: 720px; font-size: 1.05rem; line-height: 1.6; color: var(--muted); }
+  .summary a, .poster-link { color: var(--accent); font-size: .9rem; font-weight: 750; border-bottom: 1px solid currentColor; padding-bottom: .25rem; width: max-content; }
+  .poster-section { padding: 3.8rem 5vw 4.5rem; border-bottom: 1px solid var(--line); }
+  .section-heading { max-width: 700px; margin-bottom: 2.2rem; }
+  .section-heading h2, .contributions h2 { margin: .7rem 0 .9rem; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: -.045em; }
+  .section-heading span { display: block; max-width: 620px; color: var(--muted); line-height: 1.65; }
+  .poster { display: block; max-width: 1280px; border: 1px solid var(--line); background: white; overflow: hidden; }
+  .poster img { display: block; width: 100%; height: auto; transition: transform .35s ease; }
+  .poster:hover img { transform: scale(1.008); }
+  .poster-link { display: block; margin-top: 1.5rem; }
+  .contributions { padding: 4.2rem 5vw 5.5rem; }
+  .contribution-heading { max-width: 800px; margin-bottom: 3rem; }
+  .contribution-heading span { display: block; max-width: 680px; color: var(--muted); line-height: 1.65; }
+  .study-list { max-width: 1180px; border-top: 1px solid var(--line); }
+  .study-list a { min-height: 185px; display: grid; grid-template-columns: 145px minmax(0, 1fr) 220px; grid-template-rows: auto 1fr; gap: .8rem clamp(1.25rem, 2.5vw, 2.5rem); align-items: start; padding: 1.65rem 0; border-bottom: 1px solid var(--line); transition: background .2s ease; }
+  .study-list a:hover { background: var(--surface); }
+  .study-list span { color: var(--accent); font: 700 .75rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  .study-list h3 { grid-column: 2; grid-row: 1 / 3; max-width: 600px; margin: 0; font-size: clamp(1.55rem, 2.5vw, 2.45rem); line-height: 1.06; letter-spacing: -.04em; }
+  .study-list p { margin: 0; color: var(--muted); line-height: 1.65; }
+  .study-list strong { grid-column: 3; align-self: end; color: var(--accent); font-size: .85rem; }
+  @media (max-width: 760px) {
+    .project-hero { padding-top: 4.5rem; }
+    .summary { grid-template-columns: 1fr; }
+    .summary { gap: 2rem; }
+    .study-list a { grid-template-columns: 1fr; grid-template-rows: auto; min-height: auto; }
+    .study-list h3, .study-list strong { grid-column: 1; grid-row: auto; }
+    .study-list strong { margin-top: 1rem; }
+  }
+</style>
