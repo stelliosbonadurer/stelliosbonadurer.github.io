@@ -1,6 +1,5 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import ProjectNav from '../components/ProjectNav.astro';
 
 interface Props {
   title: string;
@@ -22,8 +21,6 @@ const studies = [
 ---
 
 <BaseLayout title={`${title} — CognisFire-Lite`} description={description}>
-  <ProjectNav current="cognisfire-lite" />
-
   <div class="study-trail">
     <a href={projectHome}>CognisFire-Lite</a>
     <span aria-hidden="true">/</span>

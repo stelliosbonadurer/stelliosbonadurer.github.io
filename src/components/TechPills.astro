@@ -1,0 +1,27 @@
+---
+interface Technology {
+  label: string;
+  tone?: 'blue' | 'teal' | 'gold' | 'coral' | 'cyan';
+}
+
+interface Props {
+  items: Technology[];
+  label?: string;
+}
+
+const { items, label = 'Technologies used' } = Astro.props;
+---
+
+<ul class="tech-pills" aria-label={label}>
+  {items.map((item) => <li class={item.tone ?? 'blue'}>{item.label}</li>)}
+</ul>
+
+<style>
+  .tech-pills { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+  .tech-pills li { width: max-content; padding: .42rem .8rem; border: 1px solid currentColor; border-radius: 999px; background: color-mix(in srgb, currentColor 9%, transparent); font: 650 .78rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .01em; }
+  .blue { color: #78aef4; }
+  .teal { color: #53c6b7; }
+  .gold { color: #e3bd55; }
+  .coral { color: #f07b68; }
+  .cyan { color: #51bee7; }
+</style>

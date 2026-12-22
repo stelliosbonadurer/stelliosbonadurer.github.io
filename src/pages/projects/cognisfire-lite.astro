@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectNav from '../../components/ProjectNav.astro';
+import TechPills from '../../components/TechPills.astro';
 
 const base = import.meta.env.BASE_URL;
 const posterPreview = `${base}assets/cognisfire-lite/SmartFires_poster_preview.png`;
@@ -8,8 +8,6 @@ const posterPdf = `${base}assets/cognisfire-lite/SmartFires_poster.pdf`;
 ---
 
 <BaseLayout title="CognisFire-Lite — Stellios Bonadurer" description="An edge-based wildfire telemetry platform for prescribed-burn monitoring.">
-  <ProjectNav current="cognisfire-lite" />
-
   <header class="project-hero">
     <p>Embedded systems · Wildfire telemetry</p>
     <h1>CognisFire-<br />Lite</h1>
@@ -17,6 +15,17 @@ const posterPdf = `${base}assets/cognisfire-lite/SmartFires_poster.pdf`;
       <p>An edge-based telemetry platform that collects environmental and motion data across a custom LoRa network for prescribed-burn monitoring.</p>
       <a href="https://github.com/KylesCorner/SmartFires_IoT" target="_blank" rel="noreferrer">View GitHub repository</a>
     </div>
+    <TechPills items={[
+      { label: 'C++', tone: 'blue' },
+      { label: 'Python', tone: 'gold' },
+      { label: 'FastAPI', tone: 'teal' },
+      { label: 'LoRa', tone: 'coral' },
+      { label: 'NVIDIA Jetson', tone: 'cyan' },
+      { label: 'PlatformIO', tone: 'blue' },
+      { label: 'SAMD21', tone: 'teal' },
+      { label: 'I²C', tone: 'gold' },
+      { label: 'UART', tone: 'coral' },
+    ]} />
   </header>
 
   <section class="poster-section" aria-labelledby="poster-title">

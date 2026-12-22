@@ -1,27 +1,157 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TechPills from '../components/TechPills.astro';
+
+const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="Experience — Stellios Bonadurer" description="Professional experience and work history for Stellios Bonadurer.">
+<BaseLayout title="Experience — Stellios Bonadurer" description="Research engineering experience across real-time controls, embedded telemetry, and clinical software.">
   <header class="page-hero">
     <p>Experience</p>
-    <h1>Work history.</h1>
-    <div><p>This page will focus on the roles, responsibilities, and outcomes that shaped how I work.</p><span>The timeline is ready for verified work-history details.</span></div>
+    <h1>Research engineering.</h1>
+    <p class="intro">I work in the University of Montana’s Mobile Cyber-Physical Intelligence Lab. My position is paid through the Neural Injury Center, and my Moog, MATLAB/vHIT, and DVA work was conducted directly for the NIC.</p>
   </header>
-  <section class="content-shell" aria-label="Experience timeline">
-    <div class="empty-state"><p>Timeline structure</p><h2>Role, organization, period, and impact.</h2><span>Work-history content has intentionally not been inferred.</span></div>
+
+  <section class="experience-list" aria-label="Experience timeline">
+    <article class="experience-row" id="moog">
+      <div class="period"><span>May 2026</span><span>Present</span></div>
+      <div class="experience-body">
+        <p class="eyebrow">University of Montana · Mobile Cyber-Physical Intelligence Lab</p>
+        <h2>Moog Gen3 Motion Platform Modernization</h2>
+        <p class="sponsor">Direct project for the Neural Injury Center</p>
+        <p class="summary">Modernizing the control and validation stack for a six-degree-of-freedom motion platform, from native controller integration through physical-system characterization.</p>
+        <div class="moog-detail">
+          <ul>
+            <li>Reworked the cross-language control path across Julia, Ruby, C, and Python, moving verified command delivery from 60 Hz to 999.86–999.89 Hz.</li>
+            <li>Built a three-clock analysis pipeline that joined roughly 3.8 million command, controller, and inertial-sensor records in a single validation run.</li>
+            <li>Isolated a 52–53 Hz resonance and ran a controlled trajectory comparison that reduced vibration in the affected band by about 40%.</li>
+            <li>Created a stateful Python emulator to regression-test startup, feedback, and 12 representative motion cases without physical hardware.</li>
+          </ul>
+          <figure>
+            <img src={`${base}assets/experience/moog.jpg`} width="1350" height="1800" alt="Moog Gen3 six-axis motion platform with its seat, actuators, and surrounding safety frame" loading="lazy" />
+            <figcaption>The Moog Gen3 platform in the Neural Injury Center lab.</figcaption>
+          </figure>
+        </div>
+        <TechPills items={[
+          { label: 'Python', tone: 'blue' },
+          { label: 'Julia', tone: 'cyan' },
+          { label: 'Ruby', tone: 'coral' },
+          { label: 'C', tone: 'gold' },
+          { label: 'Linux', tone: 'teal' },
+          { label: 'Real-Time Systems', tone: 'blue' },
+          { label: 'Hardware-in-the-Loop', tone: 'coral' },
+          { label: 'Control Systems', tone: 'gold' },
+        ]} />
+      </div>
+    </article>
+
+    <article class="experience-row" id="cognisfire">
+      <div class="period"><span>Dec 2025</span><span>Present</span></div>
+      <div class="experience-body">
+        <p class="eyebrow">University of Montana · Mobile Cyber-Physical Intelligence Lab</p>
+        <h2>CognisFire-Lite Wildfire Telemetry System</h2>
+        <p class="summary">Developing a synchronized, offline-capable telemetry system for collecting environmental data from four remote nodes over 915 MHz LoRa.</p>
+        <ul>
+          <li>Built C++ node firmware and a Python/Linux edge stack for validation, decoding, timestamping, storage, and live system monitoring.</li>
+          <li>Designed a fixed-point delta protocol that reduced a sample from roughly 90 bytes to 13 bytes.</li>
+          <li>Implemented the TDMA slot calculations, acknowledgment flow, and retransmission behavior used to coordinate nodes and recover packet loss.</li>
+        </ul>
+        <TechPills items={[
+          { label: 'C++', tone: 'coral' },
+          { label: 'Python', tone: 'blue' },
+          { label: 'FastAPI', tone: 'teal' },
+          { label: 'PlatformIO', tone: 'gold' },
+          { label: 'SAMD21', tone: 'blue' },
+          { label: 'LoRa', tone: 'cyan' },
+          { label: 'I²C', tone: 'gold' },
+          { label: 'UART', tone: 'coral' },
+          { label: 'NVIDIA Jetson', tone: 'teal' },
+          { label: 'Embedded Linux', tone: 'blue' },
+        ]} />
+        <a class="work-link" href={`${base}projects/cognisfire-lite/`}>Read the case study <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+
+    <article class="experience-row" id="vhit">
+      <div class="period"><span>Nov 2025</span><span>Sep 2026</span></div>
+      <div class="experience-body">
+        <p class="eyebrow">University of Montana · Mobile Cyber-Physical Intelligence Lab</p>
+        <h2>Video Head Impulse Test Analysis Software</h2>
+        <p class="sponsor">Direct project for the Neural Injury Center</p>
+        <p class="summary">Rebuilt a monolithic MATLAB research script into a layered application for reproducible vestibular-data analysis.</p>
+        <ul>
+          <li>Unified four input workflows behind a shared data model, including raw, calibrated, and vendor-specific formats.</li>
+          <li>Added reconstruction and resampling tools for aligning source signals with the 1,000 Hz analysis workflow.</li>
+          <li>Made sessions reproducible with SHA-256 source verification, provenance tracking, and regression coverage for loaders and saved sessions.</li>
+        </ul>
+        <TechPills items={[
+          { label: 'MATLAB', tone: 'gold' },
+          { label: 'Signal Processing', tone: 'blue' },
+          { label: 'Data Resampling', tone: 'cyan' },
+          { label: 'SHA-256', tone: 'teal' },
+          { label: 'Regression Testing', tone: 'coral' },
+          { label: 'Data Provenance', tone: 'blue' },
+        ]} />
+      </div>
+    </article>
+
+    <article class="experience-row" id="dva">
+      <div class="period"><span>Oct 2025</span><span>Apr 2026</span></div>
+      <div class="experience-body">
+        <p class="eyebrow">University of Montana · Mobile Cyber-Physical Intelligence Lab</p>
+        <h2>Dynamic Visual Acuity Experimental System</h2>
+        <p class="sponsor">Direct project for the Neural Injury Center · Primary developer</p>
+        <p class="summary">Turned a lab prototype into a production-ready C#/.NET application used in human-subject research.</p>
+        <ul>
+          <li>Reduced sensor-to-display latency from about 80 ms to 33 ms through changes to the real-time processing path.</li>
+          <li>Added multi-sensor support, configurable test behavior, richer visual stimuli, and a documented operator workflow.</li>
+          <li>Built a separate Arduino infrared-sensor validation tool with named-pipe communication and robust statistical filtering.</li>
+        </ul>
+        <TechPills items={[
+          { label: 'C#', tone: 'blue' },
+          { label: '.NET Framework', tone: 'teal' },
+          { label: '.NET 8', tone: 'cyan' },
+          { label: 'WinForms', tone: 'coral' },
+          { label: 'Xsens IMUs', tone: 'gold' },
+          { label: 'Named Pipes', tone: 'blue' },
+          { label: 'Arduino', tone: 'teal' },
+          { label: 'Real-Time Systems', tone: 'coral' },
+        ]} />
+      </div>
+    </article>
   </section>
 </BaseLayout>
 
 <style>
   .page-hero { padding: 4rem 5vw 3rem; border-bottom: 1px solid var(--line); }
-  .page-hero > p, .empty-state > p { font: 700 .8rem ui-monospace, monospace; color: var(--accent); text-transform: uppercase; letter-spacing: .09em; }
-  h1 { margin: 1rem 0 1.6rem; font-size: clamp(3rem, 5vw, 4.8rem); line-height: .92; letter-spacing: -.055em; }
-  .page-hero > div { max-width: 720px; }
-  .page-hero div p { margin: 0; font-size: 1.05rem; line-height: 1.55; }
-  .page-hero div span { display: block; margin-top: 1.25rem; color: var(--muted); line-height: 1.6; }
-  .content-shell { padding: 4rem 5vw 6rem; }
-  .empty-state { max-width: 900px; padding: clamp(2rem, 5vw, 4rem); background: var(--surface); border-top: 3px solid var(--accent); }
-  .empty-state h2 { max-width: 700px; margin: 1.6rem 0; font-size: clamp(1.9rem, 3.2vw, 3.1rem); line-height: 1; letter-spacing: -.045em; }
-  .empty-state span { color: var(--muted); }
+  .page-hero > p:first-child,
+  .eyebrow { font: 700 .72rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+  h1 { margin: 1rem 0 1.4rem; font-size: clamp(2.8rem, 4.6vw, 4.4rem); line-height: .94; letter-spacing: -.055em; }
+  .intro { max-width: 690px; margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.65; }
+  .experience-list { padding: 1rem 5vw 6rem; }
+  .experience-row { display: grid; grid-template-columns: minmax(115px, 15vw) minmax(0, 860px); gap: clamp(1.5rem, 4vw, 4.5rem); padding: 3.25rem 0 3.5rem; border-bottom: 1px solid var(--line); }
+  .period { display: flex; flex-direction: column; gap: .35rem; padding-top: .1rem; color: var(--muted); font: .72rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .07em; }
+  .period span + span::before { content: "— "; color: var(--accent); }
+  .eyebrow { margin: 0 0 .85rem; }
+  h2 { max-width: 760px; margin: 0; font-size: clamp(1.65rem, 2.8vw, 2.65rem); line-height: 1.03; letter-spacing: -.04em; }
+  .sponsor { margin: .75rem 0 0; color: var(--accent); font: 700 .72rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .07em; }
+  .summary { max-width: 760px; margin: 1.2rem 0 1.4rem; color: var(--ink); font-size: .98rem; line-height: 1.7; }
+  .moog-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
+  figure { margin: 0; border: 1px solid var(--line); background: var(--surface); }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: .75rem .85rem; border-top: 1px solid var(--line); color: var(--muted); font: .7rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  ul { max-width: 800px; margin: 0; padding: 0; list-style: none; }
+  li { position: relative; padding: .65rem 0 .65rem 1.35rem; border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent); color: var(--muted); font-size: .88rem; line-height: 1.65; }
+  li::before { content: ""; position: absolute; left: 0; top: 1.18rem; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .work-link { display: inline-block; margin-top: 1.5rem; padding-bottom: .25rem; border-bottom: 1px solid var(--accent); color: var(--accent); font-size: .78rem; font-weight: 700; }
+  .work-link span { display: inline-block; margin-left: .25rem; transition: transform .2s ease; }
+  .work-link:hover span { transform: translate(2px, -2px); }
+  @media (max-width: 700px) {
+    .page-hero { padding-top: 3.5rem; }
+    .experience-list { padding-bottom: 4rem; }
+    .experience-row { grid-template-columns: 1fr; gap: 1.4rem; padding: 2.6rem 0 3rem; }
+    .period { flex-direction: row; gap: .45rem; }
+    .moog-detail { grid-template-columns: 1fr; }
+    figure { max-width: 520px; }
+  }
 </style>

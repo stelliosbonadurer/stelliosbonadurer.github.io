@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TechPills from '../../components/TechPills.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Encore — Stellios Bonadurer" description="An AI music agent using MusicBrainz, ListenBrainz, multiple agents, MCP, RAG memory, and local models.">
+  <header class="project-hero">
+    <p>Agentic systems · Music discovery</p>
+    <h1>Encore</h1>
+    <div class="summary">
+      <p>An AI music agent that taps MusicBrainz for music knowledge, analyzes your ListenBrainz listening history, and builds playlists you can export to Spotify or Apple Music. Built with multiple agents, an MCP client, and RAG memory. Optimized to work with local models.</p>
+      <a href="https://github.com/stelliosbonadurer/Encore" target="_blank" rel="noreferrer">View GitHub repository</a>
+    </div>
+    <TechPills items={[
+      { label: 'Python', tone: 'blue' },
+      { label: 'Agentic AI', tone: 'teal' },
+      { label: 'Multi-Agent Systems', tone: 'gold' },
+      { label: 'Supervisor-Worker', tone: 'coral' },
+      { label: 'MCP Client', tone: 'cyan' },
+      { label: 'Retrieval-Augmented Generation', tone: 'blue' },
+      { label: 'Local LLMs', tone: 'teal' },
+      { label: 'ReAct Agents', tone: 'gold' },
+      { label: 'LLM Tool Calling', tone: 'coral' },
+      { label: 'Structured Outputs', tone: 'cyan' },
+      { label: 'Pydantic', tone: 'blue' },
+      { label: 'ChromaDB', tone: 'teal' },
+      { label: 'Vector Search', tone: 'gold' },
+      { label: 'Hybrid Search', tone: 'coral' },
+      { label: 'BM25', tone: 'cyan' },
+      { label: 'Semantic Memory', tone: 'blue' },
+      { label: 'Human-in-the-Loop', tone: 'teal' },
+      { label: 'Prompt Engineering', tone: 'gold' },
+      { label: 'Fault Injection', tone: 'coral' },
+      { label: 'Ablation Testing', tone: 'cyan' },
+      { label: 'OpenRouter', tone: 'blue' },
+      { label: 'MusicBrainz API', tone: 'teal' },
+      { label: 'ListenBrainz API', tone: 'gold' },
+    ]} />
+    <figure class="encore-art">
+      <img src={`${base}assets/encore/encore-ensemble.webp`} width="1478" height="1064" alt="Encore Ensemble artwork showing four robot musicians connected to a human operator with approve, modify, and reject controls" />
+      <figcaption>Encore Ensemble · original project artwork</figcaption>
+    </figure>
+  </header>
+
+  <section class="principle" aria-labelledby="principle-title">
+    <p>Design principle</p>
+    <h2 id="principle-title">The model proposes.<br />Python validates and executes.</h2>
+    <span>Encore separates generative planning from deterministic controls. Tool arguments are validated, writes are previewed, and every account change requires explicit approval.</span>
+  </section>
+
+  <section class="flow" aria-labelledby="flow-title">
+    <div class="section-heading">
+      <p>Request flow</p>
+      <h2 id="flow-title">A bounded path from question to action.</h2>
+    </div>
+    <ol>
+      <li><span>01</span><h3>Route</h3><p>A lightweight router selects only the listening, catalog, discovery, playlist, memory, or live-setlist tools needed.</p></li>
+      <li><span>02</span><h3>Reason</h3><p>The agent takes one tool action per step within a fixed budget, with Reflexion available after recoverable failures.</p></li>
+      <li><span>03</span><h3>Validate</h3><p>Structured contracts, argument checks, and a separate validator compare the final claim with what actually happened.</p></li>
+      <li><span>04</span><h3>Approve</h3><p>Playlist writes show the exact proposed change and proceed only after the user explicitly accepts it.</p></li>
+    </ol>
+  </section>
+
+  <section class="feature" aria-labelledby="feature-title">
+    <div class="feature-heading">
+      <p>Opening Act</p>
+      <h2 id="feature-title">A warm-up playlist built from recent shows.</h2>
+    </div>
+    <div class="feature-copy">
+      <p>A request such as “I’m seeing Kitchen Dwellers Friday” starts with recent setlists, matches live song titles to MusicBrainz recordings, and removes anything heard on ListenBrainz during the previous two weeks.</p>
+      <p>The remaining tracks are fitted to a target duration, verified, and presented as a proposed private playlist before any write occurs.</p>
+    </div>
+  </section>
+
+  <section class="project-notes" aria-label="Encore engineering highlights">
+    <article><span>Memory</span><p>Working, episodic, semantic, and procedural memory balance continuity with bounded context and retention.</p></article>
+    <article><span>Agent patterns</span><p>Reflexion, supervisor-worker specialization, and final-answer validation address failures observed in traced runs.</p></article>
+    <article><span>Evaluation</span><p>Regression cases, ablations, fault injection, and curated traces make behavior reviewable instead of anecdotal.</p></article>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-hero { padding: 3.8rem 5vw 3.2rem; border-bottom: 1px solid var(--line); }
+  .project-hero > p,
+  .principle > p,
+  .section-heading > p,
+  .feature-heading > p { font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+  h1 { margin: .9rem 0 1.7rem; font-size: clamp(3rem, 5.6vw, 5.2rem); line-height: .92; letter-spacing: -.055em; }
+  .summary { max-width: 980px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; }
+  .summary p { margin: 0; max-width: 720px; font-size: 1.05rem; line-height: 1.6; color: var(--muted); }
+  .summary a { color: var(--accent); font-size: .9rem; font-weight: 750; border-bottom: 1px solid currentColor; padding-bottom: .25rem; width: max-content; }
+  .encore-art { max-width: 1100px; margin: 2.8rem 0 0; border: 1px solid var(--line); background: var(--surface); }
+  .encore-art img { display: block; width: 100%; height: auto; }
+  .encore-art figcaption { padding: .7rem .85rem; border-top: 1px solid var(--line); color: var(--muted); font: .72rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .principle { padding: 4.5rem 5vw; border-bottom: 1px solid var(--line); }
+  .principle h2 { max-width: 880px; margin: .8rem 0 1.5rem; font-size: clamp(2.3rem, 4.8vw, 4.6rem); line-height: .98; letter-spacing: -.055em; }
+  .principle span { display: block; max-width: 700px; color: var(--muted); line-height: 1.7; }
+  .flow { padding: 4.2rem 5vw 4.8rem; border-bottom: 1px solid var(--line); }
+  .section-heading h2,
+  .feature-heading h2 { margin: .7rem 0 0; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: -.045em; }
+  .flow ol { display: grid; grid-template-columns: repeat(4, 1fr); margin: 2.6rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .flow li { min-height: 230px; padding: 1.5rem; border-right: 1px solid var(--line); }
+  .flow li:last-child { border-right: 0; }
+  .flow li > span { color: var(--accent); font: .72rem ui-monospace, monospace; }
+  .flow h3 { margin: 2rem 0 .8rem; font-size: 1.35rem; letter-spacing: -.025em; }
+  .flow li p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.65; }
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 7vw, 8rem); padding: 4.5rem 5vw; border-bottom: 1px solid var(--line); }
+  .feature-copy p { max-width: 680px; margin: 0 0 1.2rem; color: var(--muted); line-height: 1.75; }
+  .project-notes { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4rem 5vw 6rem; }
+  .project-notes article { padding: 1.5rem; border: 1px solid var(--line); border-right: 0; }
+  .project-notes article:last-child { border-right: 1px solid var(--line); }
+  .project-notes span { color: var(--accent); font: 700 .75rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  .project-notes p { margin: 1.5rem 0 0; color: var(--muted); line-height: 1.65; }
+  @media (max-width: 850px) {
+    .flow ol { grid-template-columns: repeat(2, 1fr); }
+    .flow li:nth-child(2) { border-right: 0; }
+    .flow li:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 700px) {
+    .project-hero { padding-top: 4.5rem; }
+    .summary,
+    .feature { grid-template-columns: 1fr; gap: 2rem; }
+    .project-notes { grid-template-columns: 1fr; }
+    .project-notes article,
+    .project-notes article:last-child { border-right: 1px solid var(--line); border-bottom: 0; }
+    .project-notes article:last-child { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 500px) {
+    .flow ol { grid-template-columns: 1fr; }
+    .flow li { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .flow li:last-child { border-bottom: 0; }
+  }
+</style>

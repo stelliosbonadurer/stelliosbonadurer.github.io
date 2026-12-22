@@ -1,0 +1,94 @@
+---
+import TechPills from './TechPills.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<div class="project-grid">
+  <a class="project-card" href={`${base}projects/rgb-matrix/`}>
+    <figure class="project-media cover">
+      <img src={`${base}assets/projects/rgb-matrix-placeholder.jpg`} width="1536" height="1024" alt="Illustrated placeholder of a glowing RGB LED matrix connected to a single-board computer" />
+    </figure>
+    <div class="project-copy">
+      <p class="category">Physical computing · Real-time systems</p>
+      <h3>RGB Matrix</h3>
+      <p class="description">A Raspberry Pi platform for music, algorithm, and system visualizations on a 64×64 LED panel.</p>
+      <TechPills items={[
+        { label: 'Python', tone: 'blue' },
+        { label: 'Raspberry Pi', tone: 'coral' },
+        { label: 'NumPy', tone: 'teal' },
+        { label: 'Vanilla JS', tone: 'cyan' },
+        { label: 'Real-Time Systems', tone: 'gold' },
+      ]} />
+      <span class="project-link">View project</span>
+    </div>
+  </a>
+
+  <a class="project-card" href={`${base}projects/cognisfire-lite/`}>
+    <figure class="project-media node">
+      <img src={`${base}assets/projects/cognisfire-node.png`} width="1086" height="1448" alt="CognisFire sensor node with antenna, microcontrollers, sensors, and wiring" loading="lazy" />
+    </figure>
+    <div class="project-copy">
+      <p class="category">Embedded systems · Wildfire telemetry</p>
+      <h3>CognisFire-Lite</h3>
+      <p class="description">An offline-capable edge platform for collecting and monitoring prescribed-burn field telemetry.</p>
+      <TechPills items={[
+        { label: 'C++', tone: 'blue' },
+        { label: 'Python', tone: 'gold' },
+        { label: 'FastAPI', tone: 'teal' },
+        { label: 'LoRa', tone: 'coral' },
+        { label: 'PlatformIO', tone: 'blue' },
+        { label: 'SAMD21', tone: 'teal' },
+        { label: 'I²C', tone: 'gold' },
+        { label: 'UART', tone: 'coral' },
+      ]} />
+      <span class="project-link">View project</span>
+    </div>
+  </a>
+
+  <a class="project-card" href={`${base}projects/encore/`}>
+    <figure class="project-media cover">
+      <img src={`${base}assets/encore/encore-ensemble.webp`} width="1478" height="1064" alt="Encore Ensemble artwork showing robot music agents connected to a human operator" loading="lazy" />
+    </figure>
+    <div class="project-copy">
+      <p class="category">Agentic systems · Music discovery</p>
+      <h3>Encore</h3>
+      <p class="description">An AI music agent that uses listening history, music knowledge, multiple agents, and RAG memory to build exportable playlists.</p>
+      <TechPills items={[
+        { label: 'Python', tone: 'blue' },
+        { label: 'Multi-Agent Systems', tone: 'teal' },
+        { label: 'MCP Client', tone: 'coral' },
+        { label: 'RAG', tone: 'cyan' },
+        { label: 'Local LLMs', tone: 'blue' },
+        { label: 'ChromaDB', tone: 'gold' },
+      ]} />
+      <span class="project-link">View project</span>
+    </div>
+  </a>
+</div>
+
+<style>
+  .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .project-card { min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); transition: background .2s ease, transform .2s ease; }
+  .project-card:hover { background: var(--surface); transform: translateY(-2px); }
+  .project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .project-media { aspect-ratio: 3 / 2; margin: 0; overflow: hidden; border-bottom: 1px solid var(--line); background: #0b1423; }
+  .project-media img { display: block; width: 100%; height: 100%; }
+  .project-media.cover img { object-fit: cover; }
+  .project-media.node { position: relative; background: radial-gradient(circle at 50% 58%, #243852 0%, #142239 48%, #0c1626 100%); }
+  .project-media.node img { position: absolute; inset: clamp(.75rem, 2vw, 1.25rem); width: calc(100% - 2 * clamp(.75rem, 2vw, 1.25rem)); height: calc(100% - 2 * clamp(.75rem, 2vw, 1.25rem)); object-fit: contain; object-position: center; filter: drop-shadow(0 18px 20px rgba(0, 0, 0, .35)); }
+  .project-copy { flex: 1; display: flex; flex-direction: column; padding: 1.5rem; }
+  .category { margin: 0; color: var(--accent); font: 700 .72rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  h3 { margin: .7rem 0 .8rem; font-size: clamp(1.55rem, 2.4vw, 2.2rem); line-height: 1; letter-spacing: -.04em; }
+  .description { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.65; }
+  .project-link { width: max-content; margin-top: auto; padding-top: 1.5rem; color: var(--accent); font-size: .78rem; font-weight: 750; border-bottom: 1px solid currentColor; }
+  @media (max-width: 1000px) {
+    .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .project-grid { grid-template-columns: 1fr; }
+    .project-card:hover { transform: none; }
+    .project-media.node { aspect-ratio: 4 / 3; }
+    .project-media.node img { inset: 1rem 1.5rem; width: calc(100% - 3rem); height: calc(100% - 2rem); }
+  }
+</style>
