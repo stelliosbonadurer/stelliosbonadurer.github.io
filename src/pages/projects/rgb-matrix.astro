@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import MatrixSimulator from '../../components/MatrixSimulator.astro';
+import RgbMatrixLiveDemo from '../../components/RgbMatrixLiveDemo.astro';
 ---
 
 <BaseLayout title="RGB Matrix — Stellios Bonadurer" description="A Raspberry Pi platform for interactive visualizations on a 64×64 RGB LED matrix.">
@@ -16,10 +16,10 @@ import MatrixSimulator from '../../components/MatrixSimulator.astro';
   <section class="simulation" aria-labelledby="simulation-title">
     <div class="section-heading">
       <p>Interactive demo</p>
-      <h2 id="simulation-title">The matrix, in your browser.</h2>
-      <span>This simulation approximates three programs from the project. Adjust the controls and switch between visualizations.</span>
+      <h2 id="simulation-title">The phone and the Pi, in your browser.</h2>
+      <span>Run the project's real phone controller against its real Pi software. The FFT runtime analyzes the audio and draws the 64×64 panel exactly as it does on the Raspberry Pi.</span>
     </div>
-    <MatrixSimulator />
+    <RgbMatrixLiveDemo />
   </section>
 
   <section class="project-notes" aria-label="Project overview">

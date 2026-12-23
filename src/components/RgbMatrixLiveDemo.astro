@@ -1,0 +1,90 @@
+---
+// The RGB Matrix project's own phone pages and Pi software, running in the browser.
+// Built from rgb_Matrix by scripts/sync-rgb-demo.sh into public/demo/rgb-matrix/.
+// Nothing loads until the visitor starts it: Python and NumPy are a large download.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const demoUrl = `${base}demo/rgb-matrix/?embed=1&accent=76a9ff`;
+---
+
+<div class="live-demo" data-live-demo data-src={demoUrl}>
+  <div class="poster" data-poster>
+    <div class="poster-art" aria-hidden="true">
+      <div class="phone-sketch"><span></span><span></span><span></span><span></span></div>
+      <div class="arrow">→</div>
+      <div class="panel-sketch">
+        {Array.from({ length: 16 }, (_, index) => (
+          <i style={`--h:${[30, 55, 80, 62, 44, 70, 90, 66, 48, 36, 58, 40, 28, 22, 18, 12][index]}%`}></i>
+        ))}
+      </div>
+    </div>
+    <div class="poster-text">
+      <p class="label">Live demo · runs in this tab</p>
+      <p>
+        The left side is the project's real phone controller. The right side is the Pi:
+        its actual Python control plane and FFT runtime, running in your browser with
+        Pyodide. There is no server and no recording.
+      </p>
+      <button type="button" data-start>Start the demo</button>
+      <p class="fine">Downloads Python and NumPy (about 8 MB, cached afterwards). Works best in desktop Chrome or Edge.</p>
+    </div>
+  </div>
+  <iframe
+    data-frame
+    title="RGB Matrix live demo: phone controller and Raspberry Pi"
+    allow="microphone; autoplay"
+    hidden
+  ></iframe>
+  <ol class="steps" data-steps hidden>
+    <li>On the phone, tap <strong>Music FFT</strong>, then <strong>Launch</strong>.</li>
+    <li>Under the panel, choose <strong>Demo track</strong> (or your microphone, or a file).</li>
+    <li>Edit layers on the phone and tap <strong>Send update</strong>: the panel changes live.</li>
+  </ol>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-live-demo]');
+  const frame = root?.querySelector<HTMLIFrameElement>('[data-frame]');
+  const poster = root?.querySelector<HTMLElement>('[data-poster]');
+  const steps = root?.querySelector<HTMLElement>('[data-steps]');
+  const start = root?.querySelector<HTMLButtonElement>('[data-start]');
+
+  start?.addEventListener('click', () => {
+    if (!root || !frame || !poster || !steps) return;
+    frame.src = root.dataset.src || '';
+    frame.hidden = false;
+    steps.hidden = false;
+    poster.hidden = true;
+  });
+
+  // The demo reports its height; the iframe follows it (the layout stacks when narrow).
+  window.addEventListener('message', (event) => {
+    if (!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    const height = event.data?.type === 'evolvi-demo-height' ? Number(event.data.height) : NaN;
+    if (Number.isFinite(height) && height > 0) frame.style.height = `${Math.min(height, 4000)}px`;
+  });
+</script>
+
+<style>
+  .live-demo { border: 1px solid var(--line); border-top: 3px solid var(--accent); background: var(--surface); }
+  [hidden] { display: none !important; }
+  .poster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding: clamp(1.5rem, 4vw, 3.5rem); }
+  .poster-art { display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
+  .phone-sketch { width: 92px; height: 180px; border: 5px solid #26344d; border-radius: 20px; background: var(--paper); padding: 22px 10px; display: grid; gap: 8px; align-content: start; }
+  .phone-sketch span { height: 14px; border-radius: 3px; background: var(--surface-raised); }
+  .phone-sketch span:first-child { background: var(--accent-soft); }
+  .arrow { color: var(--accent); font-size: 1.6rem; }
+  .panel-sketch { width: 190px; aspect-ratio: 1; background: #05070b; border: 1px solid var(--line); display: flex; align-items: flex-end; gap: 3px; padding: 8px; }
+  .panel-sketch i { flex: 1; height: var(--h); background: linear-gradient(to top, #1f4fd1, var(--accent)); }
+  .label { margin: 0 0 1rem; font: 700 .75rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .poster-text p { color: var(--muted); line-height: 1.65; }
+  button { margin-top: .5rem; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); min-height: 46px; padding: 0 1.4rem; font: 700 .95rem inherit; cursor: pointer; }
+  button:hover { background: var(--accent); color: var(--paper); }
+  .fine { font-size: .8rem; }
+  /* Same color-scheme as the dark demo page, or the browser paints an opaque backdrop. */
+  iframe { display: block; width: 100%; height: 980px; border: 0; background: transparent; color-scheme: dark; }
+  .steps { margin: 0; padding: 1rem 1.5rem 1.4rem 2.6rem; border-top: 1px solid var(--line); color: var(--muted); line-height: 1.8; font-size: .9rem; }
+  .steps strong { color: var(--ink); }
+  @media (max-width: 860px) {
+    .poster { grid-template-columns: 1fr; gap: 2rem; }
+  }
+</style>
