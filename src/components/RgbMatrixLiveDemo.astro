@@ -30,7 +30,7 @@ const demoUrl = `${base}demo/rgb-matrix/?embed=1&accent=76a9ff`;
   </div>
   <iframe
     data-frame
-    title="RGB Matrix live demo: phone controller and Raspberry Pi"
+    title="Evolvi LED live demo: phone controller and Raspberry Pi"
     allow="microphone; autoplay"
     hidden
   ></iframe>
@@ -85,6 +85,12 @@ const demoUrl = `${base}demo/rgb-matrix/?embed=1&accent=76a9ff`;
   .steps { margin: 0; padding: 1rem 1.5rem 1.4rem 2.6rem; border-top: 1px solid var(--line); color: var(--muted); line-height: 1.8; font-size: .9rem; }
   .steps strong { color: var(--ink); }
   @media (max-width: 860px) {
-    .poster { grid-template-columns: 1fr; gap: 2rem; }
+    .poster { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  }
+  @media (max-width: 560px) {
+    .poster-art { gap: 1rem; }
+    .phone-sketch { width: 70px; height: 138px; padding: 16px 8px; gap: 6px; border-radius: 16px; }
+    .phone-sketch span { height: 11px; }
+    .panel-sketch { width: 138px; }
   }
 </style>
